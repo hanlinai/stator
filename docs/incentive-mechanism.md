@@ -1,6 +1,6 @@
 # TrajRL Incentive Mechanism
 
-Date: 2026-12-17. Each rule is marked **Live** (deployed), **Decided** (approved, being built) or **Planned**.
+Date: 2026-12-31. Each rule is marked **Live** (deployed), **Decided** (approved, being built) or **Planned**.
 
 Normative sources: the allocation statement is `spec/statement-v1.md`. The Live rule `pool-v1` is derived by
 `trajrl_validator/mechanism.py` here and pinned by `spec/vectors`; from the switch tempo, the provider site computes
@@ -33,10 +33,10 @@ validators verify its signature and set its weights.
 - Idle pay one pool does not use covers the other pool's shortfall; what neither uses is **recycled**.
 - GPU machines **without TDX** are admitted. Users rent GPU machines and sandboxes **from a list at the miner's
   price**; there is no request bidding.
-- Sign in to the provider site with **email** or with your **hotkey**. With email you need no hotkey of your own:
-  your machines are on a **managed account** and earn the same. Either way, payouts come in alpha or USDT, your choice.
-- If your hotkey is pushed out of the subnet, you keep earning rent and emission: the platform carries your share
-  until you register again.
+- You sign in to the provider site with **email** and need **no hotkey of your own**: you name a wallet address, the
+  platform receives the miner emission on a **managed hotkey** and pays each account its share daily, in alpha or
+  USDT, your choice. Signing in with a hotkey ends, and miners' own hotkeys stop earning, on dates announced at least
+  7 days ahead.
 - The provider site computes and signs each tempo's weights; validators set them and no longer re-derive them.
 - The switch is one cut at a tempo boundary, announced at least 7 days ahead. An idle CPU unit's income falls from
   about $0.072 to $0.005 an hour; a rented one earns rent and the rented pool on top.
@@ -108,17 +108,22 @@ sandboxes in fixed sizes (`tdx.sbx-1`, `-2`, `-4`) and charges **$0.01 per unit-
 - A GPU machine priced above **1.1× the market's 90th-percentile price** for its specification gets no idle pay.
 
 **Rent (Decided).** The miner gets **95% of every rental payment**; the platform keeps 5%. Rent is paid daily for the
-day two days earlier, in SN11 alpha to the miner's coldkey or in USDT, as the miner chooses (default alpha); USDT payouts
+day two days earlier, in SN11 alpha to the wallet address the account names or in USDT, as the miner chooses (default alpha); USDT payouts
 carry a conversion fee (5%), a $5 minimum and a daily cap of $60,000 per account.
 
-**Sign-in and managed accounts (Decided).** A miner signs in to the provider site in one of two ways:
+**Accounts and the managed hotkey (Decided).** A miner signs in to the provider site with an email address; an
+account is made at the first sign-in. Signing in with a hotkey ends.
 
-- **Hotkey:** the miner signs a login challenge with its registered hotkey. Its machines score under that hotkey and
-  receive emission on chain; rent is paid to the coldkey as above.
-- **Email:** no hotkey of its own is needed. The account is a **managed account**: its machines are served under a
-  platform-held **managed hotkey**, whose emission is credited to each account at that tempo's alpha price, by the
-  same rules as any hotkey, and paid out daily with the account's rent, in alpha to a coldkey the miner names or
-  in USDT, as the miner chooses.
+- **No hotkey of your own.** A miner does not register a hotkey: the account names a wallet address and chooses to be
+  paid in SN11 alpha or in USDT. Its machines are served under a platform-held **managed hotkey**. Each tempo that
+  hotkey's emission is credited to the accounts by the rule in section 3, at that tempo's alpha price, and paid out
+  daily with the account's rent.
+- **Existing miners** link their coldkey to an account with one signature of that coldkey. Their machines, history,
+  penalties and carried balance come with it.
+- **In steps.** Email sign-in comes first and changes nobody's pay: until the managed hotkey takes over, emission
+  reaches miners' own hotkeys as today. The managed hotkey and daily payouts start together at a tempo boundary. Each
+  step is announced at least 7 days ahead. A coldkey nobody has linked by then keeps what it earns in a holding
+  account its owner can claim later with the same signature.
 
 ### Verify, hand over, keep checking
 
@@ -221,16 +226,16 @@ Rent comes from users and is not part of the emission.
 ## 4. The statement and validators
 
 Every native tempo the provider site computes one **allocation statement** (`spec/statement-v1.md`) and signs it with
-the master hotkey (Live). It holds the emission and alpha price, each hotkey's verified supply, idle and rented time,
+the master hotkey (Live). It holds the emission and alpha price, each hotkey's (under `pool-v3`, each account's) verified supply, idle and rented time,
 penalties, carried balances, the price tables, the CPU cap, the resulting weights, and `inputs_digest`, the hash of the
 frozen settlement inputs. Every statement is published.
 
 **Under `pool-v3` (Decided) the computation is central.** Validators fetch the signed statement, check its
 signature, netuid and tempo, reject one older than the last applied, and set its weights; they do not re-derive it.
 If a statement is missing or fails these checks, the validator resubmits the last vector that landed on chain, or,
-with none, gives all weight to the owner (recycle) hotkey. Weight held by hotkeys no longer registered on the
-validator's metagraph moves to the managed hotkey, and the provider site credits it to those miners' accounts as
-above.
+with none, gives all weight to the owner (recycle) hotkey. The statement gives the whole miners' share to the
+managed hotkey and the remainder to the owner hotkey; the provider site credits each account its part, as in
+section 2.
 
 **Under `pool-v1` (Live until the switch),** validators re-derive every number of the statement and check it against
 pinned rails before submitting weights (`trajrl_validator/rails.py`, `docs/validator.md`).
@@ -269,15 +274,16 @@ If you are responsible for an interruption while a user depends on your resource
   multiplier. Disputed and non-attributable incidents are excluded.
 
 Penalties offset contribution per coldkey (never rent), and any uncovered balance carries
-forward:
+forward. From the tempo the managed hotkey takes over, the unit is the account:
 
 ```text
 net     = max(0, gross − current penalties − opening balance)
 closing = max(0, opening balance + current penalties − gross)
 ```
 
-All hotkeys under one coldkey share one account; a managed account is its own account. Adding hotkeys, removing
-machines or going offline does not erase the balance; an official coldkey swap carries it over. Ownership is
+Today all hotkeys under one coldkey share one balance; when a coldkey is linked to an account, its balance and debt
+move to that account. Adding hotkeys, removing machines or going offline does not erase the balance; an official
+coldkey swap carries it over. Ownership is
 resolved at service time, so a reused UID does not inherit another miner's debt. Deductions never debit collateral
 principal directly.
 
@@ -316,13 +322,12 @@ tempo ends; weights are submitted after finalization and take effect with the ch
 
 ### Weights
 
-A coldkey's net emission is allocated to its hotkeys in proportion to their gross. **A deregistered hotkey loses
-nothing (Decided):** its machines stay listed, finish their rentals and keep earning rent and emission. While the
-hotkey is not registered, its share is carried on the managed hotkey and credited to the miner's account at that
-tempo's alpha price, then paid out daily in alpha to the miner's coldkey or in USDT, as the miner chooses. When the
-same hotkey registers again, its share goes back on chain from the next statement. Machines are tied to hotkeys, never to UIDs. Weights are the exact shares floored
-to integers summing to 65535, the remainder distributed by largest fractional part, ties by UID. Zero emission sends
-every weight to the recycle hotkey.
+Under `pool-v1` (Live) a coldkey's net emission is allocated to its hotkeys in proportion to their gross. **Under
+`pool-v3` (Decided)** the miners' share is one weight on the managed hotkey, and each account's part of it is kept
+in the provider site's ledger and paid out daily; a miner has no hotkey to keep registered and loses nothing when
+the subnet's registrations change. Machines are tied to accounts, never to UIDs. Weights are the exact shares
+floored to integers summing to 65535, the remainder distributed by largest fractional part, ties by UID. Zero
+emission sends every weight to the recycle hotkey.
 
 ### Retiring machines
 
@@ -331,13 +336,13 @@ every weight to the recycle hotkey.
 3. If collateral is locked, lower your floor with your coldkey; eligible collateral unlocks as emission arrives.
 
 Shutdown clearance is not withdrawal: with no emission, unreleased collateral stays locked. Debt stays with the
-coldkey.
+coldkey, and with its account once linked.
 
 ### Records
 
 The ledger keeps, per tempo and in order: rule and catalog versions; each resource's id, binding, state and verified
 idle and rented intervals; rentals and their prices; collateral observations; incidents with responsibility,
-multiplier and disputes; each coldkey's and managed account's opening balance, gross, deductions, net and closing
+multiplier and disputes; each coldkey's or account's opening balance, gross, deductions, net and closing
 balance; rent payouts; the statement, its input digest, signature and submission. Intervals of one resource cannot
 overlap; rented time cannot exceed verified time; a resource or GPU cannot be counted twice. Validators that disagree
 on boundaries or the input digest stop and replay.
@@ -392,3 +397,5 @@ Limits that users and miners should know:
 - **2026-12-17, `pool-v3`.** List market, 95% rent, rented pools and idle pay in a CPU and a GPU pool; GPU
   machines without TDX; managed accounts; validators set the weights the provider site computes and signs. The switch takes effect at a chain tempo boundary announced at least 7 days
   ahead.
+- **2026-12-31.** Sign-in by email only; no miner hotkeys: one managed hotkey receives the miners' share and accounts
+  are paid daily. Replaces the two ways to sign in of 2026-12-17.
