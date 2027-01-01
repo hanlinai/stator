@@ -1,4 +1,4 @@
-# TrajRL Incentive Mechanism
+# Stator Incentive Mechanism
 
 Date: 2026-12-31. Each rule is marked **Live** (deployed), **Decided** (approved, being built) or **Planned**.
 
