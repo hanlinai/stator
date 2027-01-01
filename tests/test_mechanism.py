@@ -276,6 +276,8 @@ def test_pinned_rails_env_takes_an_object_or_a_list():
     from trajrl_validator.config import DEFAULT_RAILS, RAILS_V3, from_env
     env = {"TRAJRL_WALLET": "w", "TRAJRL_HOTKEY": "h", "TRAJRL_MASTER_HOTKEY": "m", "TRAJRL_OWNER_HOTKEY": "o"}
     assert from_env(env).pinned_rails == DEFAULT_RAILS
+    assert from_env(env).api == "https://provider.stator.io"
+    assert from_env({**env, "TRAJRL_API": "https://provider.trajrl.com"}).api == "https://provider.trajrl.com"
     import json
     assert from_env({**env, "TRAJRL_PINNED_RAILS": json.dumps(RAILS_V3)}).pinned_rails == RAILS_V3
     assert from_env({**env, "TRAJRL_PINNED_RAILS": json.dumps([RAILS_V3])}).pinned_rails == [RAILS_V3]

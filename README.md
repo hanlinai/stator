@@ -16,7 +16,8 @@ This repository holds the subnet's design, the allocation statement spec, and th
 | `scripts/gen_vectors.py` | Regenerates the vectors from the reference derivation |
 
 Stator was TrajRL until January 2027. The names in the code are unchanged: the program `trajrl-validator`, the package
-`trajrl_validator`, the `TRAJRL_*` variables, the signature prefix `trajrl-sn11:` and the address `provider.trajrl.com`.
+`trajrl_validator`, the `TRAJRL_*` variables and the signature prefix `trajrl-sn11:`. The provider site's address is
+`provider.stator.io` (release 1.1.0); `provider.trajrl.com` still answers with the same statements.
 
 ## v1 in one paragraph
 
@@ -37,7 +38,7 @@ pytest                                   # 63 tests, includes the shared golden 
 export TRAJRL_WALLET=my-wallet TRAJRL_HOTKEY=my-hotkey
 export TRAJRL_MASTER_HOTKEY=5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6   # SN11 production, docs/validator.md "Published hotkeys"
 export TRAJRL_OWNER_HOTKEY=5ECzcM7sixWNEeD6RbpeEHW1YcYMFejwHuvDBgQxVSjGyrMS
-export TRAJRL_API=https://provider.trajrl.com
+export TRAJRL_API=https://provider.stator.io
 trajrl-validator --once --dry-run        # verify + re-derive + log the vector, no chain write
 trajrl-validator                         # run
 ```
@@ -47,7 +48,7 @@ Or with Docker: `docker compose -f docker/docker-compose.validator.yml up -d`. D
 ## Check any statement yourself
 
 ```bash
-curl -s https://provider.trajrl.com/api/subnet/v1/tempo/1234 > t.json
-curl -s https://provider.trajrl.com/api/subnet/v1/tempo/1233 > prev.json
+curl -s https://provider.stator.io/api/subnet/v1/tempo/1234 > t.json
+curl -s https://provider.stator.io/api/subnet/v1/tempo/1233 > prev.json
 TRAJRL_MASTER_HOTKEY=5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6 python -m trajrl_validator.verify t.json --prev prev.json
 ```

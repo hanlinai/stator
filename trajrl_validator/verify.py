@@ -1,6 +1,6 @@
 """Verify a saved statement envelope offline.
 
-    curl -s https://provider.trajrl.com/api/subnet/v1/tempo/1234 > tempo.json
+    curl -s https://provider.stator.io/api/subnet/v1/tempo/1234 > tempo.json
     TRAJRL_MASTER_HOTKEY=5… python -m trajrl_validator.verify tempo.json [--prev prev.json]
 
 Checks the signature against the master key you pin, re-derives every number from the line

@@ -53,7 +53,7 @@ reproduce and submits what it can.
 
 ## Published hotkeys
 
-SN11 production, since 2026-11-29 (https://provider.trajrl.com). Pin these from here, never from the provider API:
+SN11 production, since 2026-11-29 (https://provider.stator.io). Pin these from here, never from the provider API:
 
 | | ss58 | |
 |---|---|---|
@@ -74,7 +74,7 @@ validator pins the new value, its statements fail the signature check and the va
 | `TRAJRL_WALLET`, `TRAJRL_HOTKEY` | — | bittensor wallet names |
 | `TRAJRL_MASTER_HOTKEY` | — | statement signer: pin the published value below |
 | `TRAJRL_OWNER_HOTKEY` | — | recycle target: pin the published value below |
-| `TRAJRL_API` | `https://provider.trajrl.com` | |
+| `TRAJRL_API` | `https://provider.stator.io` | |
 | `TRAJRL_NETUID` / `TRAJRL_NETWORK` | `11` / `finney` | |
 | `TRAJRL_TEAM_KEYS` | empty | comma-separated hotkeys/coldkeys that must never be paid |
 | `TRAJRL_PINNED_RAILS` | rails v2 and v3, both accepted: `[{"version": 2, "bonus_enabled": false, "bonus_budget_ppm": 100000, "bonus_cap_ppm": 200000}, {"version": 3, "miner_pool_ppm": 100000, "bonus_enabled": false, "bonus_budget_ppm": 100000, "bonus_cap_ppm": 200000}]` | JSON to override (one object, or a list of accepted objects), `off` to disable the constitution check. Leave it unset: release 1.1.0 accepts both, so you can update before the switch to rails v3. An earlier release refuses rails v3 and keeps resubmitting its last vector |

@@ -18,7 +18,7 @@ DEFAULT_RAILS = [RAILS_V2, RAILS_V3]
 class Config:
     wallet: str
     hotkey: str
-    api: str = "https://provider.trajrl.com"
+    api: str = "https://provider.stator.io"
     master_hotkey: str = ""
     owner_hotkey: str = ""
     netuid: int = 11
@@ -51,7 +51,7 @@ def from_env(env: dict[str, str] | None = None) -> Config:
     return Config(
         wallet=need("TRAJRL_WALLET"),
         hotkey=need("TRAJRL_HOTKEY"),
-        api=e.get("TRAJRL_API", "https://provider.trajrl.com"),
+        api=e.get("TRAJRL_API", "https://provider.stator.io"),
         master_hotkey=need("TRAJRL_MASTER_HOTKEY"),
         owner_hotkey=need("TRAJRL_OWNER_HOTKEY"),
         netuid=int(e.get("TRAJRL_NETUID", "11")),
