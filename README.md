@@ -2,6 +2,8 @@
 
 Stator (Bittensor SN11) is an open compute marketplace for AI agents, offering verified sandboxes and GPUs on demand.
 
+Website: https://stator.io · Docs: https://stator.io/docs · Providers: https://provider.stator.io
+
 SN11 is confidential infrastructure for recursive self-improvement on Bittensor (see `docs/about.md`).
 This repository holds the subnet's design, the allocation statement spec, and the **validator**.
 
