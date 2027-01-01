@@ -12,10 +12,11 @@ reproduce and submits what it can.
    - Verify the **raw** sr25519 signature over `trajrl-sn11:tempo:v1:{netuid}:{tempo}:{digest}` against `TRAJRL_MASTER_HOTKEY`.
    - The signer named in the payload is ignored.
 3. **Refuse replays.** A tempo lower than the last one applied is never submitted.
-4. **Re-derive** (rule `pool-v1`: the miners' emission split in proportion to verified unit-hours).
+4. **Re-derive** (rule `pool-v1`: the miners' pool split in proportion to verified unit-hours; with rails v3 the
+   pool is 10% of the emission and the rest goes to the owner hotkey).
    `mechanism.derive(strip(result))` must reproduce the following exactly, using integer arithmetic:
    - the emission value
-   - the pool price (`prices[].price_uusd` = value × 1000 // total muh)
+   - the pool price (`prices[].price_uusd` = pool × 1000 // total muh)
    - the bonus
    - every hotkey's base, bonus, gross and alloc
    - every coldkey's net and closing balance
@@ -26,7 +27,7 @@ reproduce and submits what it can.
    | Rail | Check |
    |---|---|
    | Rule | `rule_version` is `pool-v1` (anything else is refused) |
-   | Constitution | Rails equal your pinned rails |
+   | Constitution | Rails equal one of your pinned sets of rails |
    | Catalog only | Every paid spec is in the catalog and live |
    | Verified only | Only verified supply is paid |
    | No self-payment | Your `TRAJRL_TEAM_KEYS` are never paid |
@@ -52,7 +53,7 @@ reproduce and submits what it can.
 
 ## Published hotkeys
 
-SN11 production, since 2026-11-29 (https://provider.trajrl.com). Pin these from here, never from the provider API:
+SN11 production, since 2026-11-29 (https://provider.stator.io). Pin these from here, never from the provider API:
 
 | | ss58 | |
 |---|---|---|
@@ -73,10 +74,10 @@ validator pins the new value, its statements fail the signature check and the va
 | `TRAJRL_WALLET`, `TRAJRL_HOTKEY` | — | bittensor wallet names |
 | `TRAJRL_MASTER_HOTKEY` | — | statement signer: pin the published value below |
 | `TRAJRL_OWNER_HOTKEY` | — | recycle target: pin the published value below |
-| `TRAJRL_API` | `https://provider.trajrl.com` | |
+| `TRAJRL_API` | `https://provider.stator.io` | |
 | `TRAJRL_NETUID` / `TRAJRL_NETWORK` | `11` / `finney` | |
 | `TRAJRL_TEAM_KEYS` | empty | comma-separated hotkeys/coldkeys that must never be paid |
-| `TRAJRL_PINNED_RAILS` | rails v2: `{"version": 2, "bonus_enabled": false, "bonus_budget_ppm": 100000, "bonus_cap_ppm": 200000}` | JSON to override, `off` to disable the constitution check |
+| `TRAJRL_PINNED_RAILS` | rails v2 and v3, both accepted: `[{"version": 2, "bonus_enabled": false, "bonus_budget_ppm": 100000, "bonus_cap_ppm": 200000}, {"version": 3, "miner_pool_ppm": 100000, "bonus_enabled": false, "bonus_budget_ppm": 100000, "bonus_cap_ppm": 200000}]` | JSON to override (one object, or a list of accepted objects), `off` to disable the constitution check. Leave it unset: release 1.1.0 accepts both, so you can update before the switch to rails v3. An earlier release refuses rails v3 and keeps resubmitting its last vector |
 | `TRAJRL_POLL_S` | 60 | |
 | `TRAJRL_RESUBMIT_BLOCKS` | 150 | must stay above `weights_rate_limit` |
 | `TRAJRL_STATE_FILE`, `TRAJRL_HEARTBEAT_FILE` | `/var/lib/trajrl/…` | |

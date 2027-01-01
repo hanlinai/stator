@@ -184,3 +184,101 @@ def test_rejects_baseline_v1():
     out = _vec("two_miners")["expected"]
     out["rule_version"] = "baseline-v1"
     assert "rule_version:baseline-v1" in check_rails(out)
+
+
+# --- rails v3: the miners' pool is a part of the emission (rails.miner_pool_ppm) ---
+
+def _exp(name):
+    return copy.deepcopy({v["name"]: v["expected"] for v in VECS}[name])
+
+
+def test_pool_share_pays_miners_a_tenth_and_recycles_the_rest():
+    out = _exp("pool_share")
+    value = out["emission"]["value_uusd"]
+    pool = value * 100_000 // 1_000_000
+    gross = sum(a["gross_uusd"] for a in out["accounts"])
+    paid = sum(h["alloc_uusd"] for a in out["accounts"] for h in a["hotkeys"])
+    assert pool - 4 <= gross <= pool                       # the 10% pool, less rounding dust
+    assert paid == gross - 100_000                         # 5CK_C's penalty comes off its share
+    assert out["recycle"]["alloc_uusd"] == value - paid    # 90% and the penalty go to the owner
+    assert all(p["price_uusd"] == pool * 1000 // 26_400 for p in out["prices"])
+
+
+def test_pool_share_is_a_tenth_of_the_full_pool_for_every_hotkey():
+    full, tenth = _exp("basic"), _exp("pool_share")
+    for a, b in zip(full["accounts"], tenth["accounts"]):
+        for h, g in zip(a["hotkeys"], b["hotkeys"]):
+            assert abs(h["base_uusd"] - 10 * g["base_uusd"]) <= 10
+
+
+def test_absent_miner_pool_ppm_is_the_whole_emission():
+    inp = strip(_exp("basic"))
+    want = derive(inp)
+    inp["rails"]["miner_pool_ppm"] = 1_000_000
+    got = derive(inp)
+    got["rails"].pop("miner_pool_ppm")
+    assert got == want
+
+
+@pytest.mark.parametrize("bad", [-1, 1_000_001, 0.1, "100000", True, None])
+def test_bad_miner_pool_ppm_is_refused(bad):
+    inp = strip(_exp("pool_share"))
+    inp["rails"]["miner_pool_ppm"] = bad
+    with pytest.raises(StatementError):
+        derive(inp)
+    out = _exp("pool_share")
+    out["rails"]["miner_pool_ppm"] = bad
+    assert check_rails(out)[0].startswith("integrity:derive:")
+
+
+def test_default_pin_accepts_rails_v2_and_v3_and_nothing_else():
+    from trajrl_validator.config import DEFAULT_RAILS
+    assert check_rails(_exp("basic"), pinned_rails=DEFAULT_RAILS) == []
+    assert check_rails(_exp("pool_share"), pinned_rails=DEFAULT_RAILS) == []
+
+    # rails v2 that also name a pool share: re-derived consistently, but not a pinned set
+    out = strip(_exp("basic"))
+    out["rails"]["miner_pool_ppm"] = 0
+    out = derive(out)
+    assert check_rails(out) == []
+    assert check_rails(out, pinned_rails=DEFAULT_RAILS) == ["constitution:miner_pool_ppm"]
+
+    # rails v3 with another share
+    out = strip(_exp("pool_share"))
+    out["rails"]["miner_pool_ppm"] = 500_000
+    out = derive(out)
+    assert check_rails(out, pinned_rails=DEFAULT_RAILS) == ["constitution:miner_pool_ppm"]
+
+    # rails v3 without the share: the whole emission under a v3 label
+    out = strip(_exp("pool_share"))
+    del out["rails"]["miner_pool_ppm"]
+    out = derive(out)
+    assert check_rails(out, pinned_rails=DEFAULT_RAILS) != []
+
+
+def test_a_single_pinned_set_without_the_key_pins_the_whole_emission():
+    from trajrl_validator.config import RAILS_V2
+    assert check_rails(_exp("basic"), pinned_rails=RAILS_V2) == []
+    assert "constitution:miner_pool_ppm" in check_rails(_exp("pool_share"), pinned_rails=RAILS_V2)
+
+
+def test_paying_miners_more_than_the_pool_is_refused():
+    out = _exp("pool_share")                     # a statement derived at 100% but labelled 10%
+    full = strip(out)
+    del full["rails"]["miner_pool_ppm"]
+    full = derive(full)
+    full["rails"] = out["rails"]
+    fails = check_rails(full)
+    assert "payout_cap:pool" in fails and "integrity:accounts" in fails
+
+
+def test_pinned_rails_env_takes_an_object_or_a_list():
+    from trajrl_validator.config import DEFAULT_RAILS, RAILS_V3, from_env
+    env = {"TRAJRL_WALLET": "w", "TRAJRL_HOTKEY": "h", "TRAJRL_MASTER_HOTKEY": "m", "TRAJRL_OWNER_HOTKEY": "o"}
+    assert from_env(env).pinned_rails == DEFAULT_RAILS
+    assert from_env(env).api == "https://provider.stator.io"
+    assert from_env({**env, "TRAJRL_API": "https://provider.trajrl.com"}).api == "https://provider.trajrl.com"
+    import json
+    assert from_env({**env, "TRAJRL_PINNED_RAILS": json.dumps(RAILS_V3)}).pinned_rails == RAILS_V3
+    assert from_env({**env, "TRAJRL_PINNED_RAILS": json.dumps([RAILS_V3])}).pinned_rails == [RAILS_V3]
+    assert from_env({**env, "TRAJRL_PINNED_RAILS": "off"}).pinned_rails is None

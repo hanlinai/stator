@@ -165,9 +165,9 @@ def test_tick_submits_and_refuses_replay(master, tmp_path):
 def test_release_version_prefers_the_image(monkeypatch):
     from trajrl_validator import __version__, release_version
     monkeypatch.delenv("TRAJRL_VALIDATOR_VERSION", raising=False)
-    assert release_version() == __version__ == "1.0.1"
-    monkeypatch.setenv("TRAJRL_VALIDATOR_VERSION", "1.0.1-image")
-    assert release_version() == "1.0.1-image"
+    assert release_version() == __version__ == "1.1.0"
+    monkeypatch.setenv("TRAJRL_VALIDATOR_VERSION", "1.1.0-image")
+    assert release_version() == "1.1.0-image"
 
 
 def test_a_weight_submission_that_does_not_land_is_reported(master, tmp_path):

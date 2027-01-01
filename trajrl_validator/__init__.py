@@ -1,7 +1,7 @@
 """TrajRL SN11 validator."""
 import os
 
-__version__ = "1.0.1"
+__version__ = "1.1.0"
 
 
 def release_version() -> str:

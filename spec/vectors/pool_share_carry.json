@@ -1,0 +1,232 @@
+{
+ "expected": {
+  "accounts": [
+   {
+    "closing_uusd": 0,
+    "coldkey": "5CK_A",
+    "gross_uusd": 20945142,
+    "hotkeys": [
+     {
+      "alloc_uusd": 0,
+      "base_uusd": 5236285,
+      "bonus_uusd": 0,
+      "gross_uusd": 5236285,
+      "hotkey": "5HK_DEAD",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 5000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": null
+     },
+     {
+      "alloc_uusd": 14208856,
+      "base_uusd": 15708857,
+      "bonus_uusd": 0,
+      "gross_uusd": 15708857,
+      "hotkey": "5HK_LIVE",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 15000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 4
+     }
+    ],
+    "net_uusd": 18945142,
+    "opening_uusd": 2000000,
+    "penalties_uusd": 0
+   },
+   {
+    "closing_uusd": 198952743,
+    "coldkey": "5CK_B",
+    "gross_uusd": 1047257,
+    "hotkeys": [
+     {
+      "alloc_uusd": 0,
+      "base_uusd": 1047257,
+      "bonus_uusd": 0,
+      "gross_uusd": 1047257,
+      "hotkey": "5HK_B1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 1000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 5
+     }
+    ],
+    "net_uusd": 0,
+    "opening_uusd": 0,
+    "penalties_uusd": 200000000
+   }
+  ],
+  "allocation": null,
+  "bonus": {
+   "b_eff_ppm": 0,
+   "base_uusd": 21992399,
+   "eligible_uusd": 0
+  },
+  "catalog_version": 1,
+  "emission": {
+   "alpha_budget_rao": 147600000000,
+   "alpha_price_uusd": 1490000,
+   "value_uusd": 219924000
+  },
+  "exceptions": [],
+  "inputs_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "netuid": 11,
+  "prices": [
+   {
+    "class": "sandbox",
+    "price_uusd": 1047257,
+    "spec": "tdx.sbx-1",
+    "status": "live"
+   },
+   {
+    "class": "sandbox",
+    "price_uusd": 1047257,
+    "spec": "tdx.sbx-4",
+    "status": "live"
+   }
+  ],
+  "rails": {
+   "bonus_budget_ppm": 100000,
+   "bonus_cap_ppm": 200000,
+   "bonus_enabled": false,
+   "miner_pool_ppm": 100000,
+   "version": 3
+  },
+  "recycle": {
+   "alloc_uusd": 205715144,
+   "hotkey": "5OWNER",
+   "uid": 0
+  },
+  "rule_version": "pool-v1",
+  "tempo": 113,
+  "v": 1,
+  "weights": [
+   [
+    "5OWNER",
+    0,
+    61301
+   ],
+   [
+    "5HK_LIVE",
+    4,
+    4234
+   ]
+  ],
+  "window": {
+   "end_block": 41154,
+   "end_ts": 1763493848,
+   "start_block": 40793,
+   "start_ts": 1763489516
+  }
+ },
+ "input": {
+  "accounts": [
+   {
+    "coldkey": "5CK_A",
+    "hotkeys": [
+     {
+      "hotkey": "5HK_DEAD",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 5000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": null
+     },
+     {
+      "hotkey": "5HK_LIVE",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 15000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 4
+     }
+    ],
+    "opening_uusd": 2000000,
+    "penalties_uusd": 0
+   },
+   {
+    "coldkey": "5CK_B",
+    "hotkeys": [
+     {
+      "hotkey": "5HK_B1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 1000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 5
+     }
+    ],
+    "opening_uusd": 0,
+    "penalties_uusd": 200000000
+   }
+  ],
+  "allocation": null,
+  "catalog_version": 1,
+  "emission": {
+   "alpha_budget_rao": 147600000000,
+   "alpha_price_uusd": 1490000
+  },
+  "exceptions": [],
+  "inputs_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "netuid": 11,
+  "prices": [
+   {
+    "class": "sandbox",
+    "spec": "tdx.sbx-1",
+    "status": "live"
+   },
+   {
+    "class": "sandbox",
+    "spec": "tdx.sbx-4",
+    "status": "live"
+   }
+  ],
+  "rails": {
+   "bonus_budget_ppm": 100000,
+   "bonus_cap_ppm": 200000,
+   "bonus_enabled": false,
+   "miner_pool_ppm": 100000,
+   "version": 3
+  },
+  "recycle": {
+   "hotkey": "5OWNER",
+   "uid": 0
+  },
+  "rule_version": "pool-v1",
+  "tempo": 113,
+  "v": 1,
+  "window": {
+   "end_block": 41154,
+   "end_ts": 1763493848,
+   "start_block": 40793,
+   "start_ts": 1763489516
+  }
+ },
+ "name": "pool_share_carry"
+}

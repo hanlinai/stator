@@ -1,6 +1,6 @@
 # Stator Incentive Mechanism
 
-Date: 2026-12-31. Each rule is marked **Live** (deployed), **Decided** (approved, being built) or **Planned**.
+Date: 2027-01-01. Each rule is marked **Live** (deployed), **Decided** (approved, being built) or **Planned**.
 
 Normative sources: the allocation statement is `spec/statement-v1.md`. The Live rule `pool-v1` is derived by
 `trajrl_validator/mechanism.py` here and pinned by `spec/vectors`; from the switch tempo, the provider site computes
@@ -19,7 +19,9 @@ validators verify its signature and set its weights.
 ## For miners and validators
 
 **Today (Live, `pool-v1`):**
-- All miner emission goes to CPU sandbox units, split evenly per verified unit-hour.
+- Miner emission goes to CPU sandbox units, split evenly per verified unit-hour. With **rails v3** the CPU sandbox
+  pool is **10% of the miner emission** and the other 90% is recycled to the owner hotkey; before rails v3 the pool
+  is all of it. Validators need release 1.1.0 or later for rails v3.
 - GPU machines can be taken over but earn nothing yet.
 - Penalties for faults while a user depends on you; debt follows the coldkey. Collateral is 0.
 - Validators re-derive every number of the signed statement before submitting weights.
@@ -409,3 +411,5 @@ Limits that users and miners should know:
   ahead.
 - **2026-12-31.** Sign-in by email only; no miner hotkeys: one managed hotkey receives the miners' share and accounts
   are paid daily. Replaces the two ways to sign in of 2026-12-17.
+- **2027-01-01, rails v3.** The CPU sandbox pool under `pool-v1` is 10% of the miner emission; the rest is recycled
+  until `pool-v3` pays it to GPU machines.
