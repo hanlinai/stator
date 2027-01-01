@@ -6,8 +6,12 @@ import json
 import os
 from dataclasses import dataclass, field
 
-DEFAULT_RAILS = {"version": 2, "bonus_enabled": False, "bonus_budget_ppm": 100000,
-                 "bonus_cap_ppm": 200000}
+RAILS_V2 = {"version": 2, "bonus_enabled": False, "bonus_budget_ppm": 100000,
+            "bonus_cap_ppm": 200000}
+# Rails v3: the miners' pool is 10% of the emission; the rest is recycled to the owner hotkey.
+RAILS_V3 = {**RAILS_V2, "version": 3, "miner_pool_ppm": 100000}
+# Both are accepted, so a validator can update before the tempo at which the provider site switches.
+DEFAULT_RAILS = [RAILS_V2, RAILS_V3]
 
 
 @dataclass
@@ -24,7 +28,7 @@ class Config:
     state_file: str = "/var/lib/trajrl/validator-state.json"
     heartbeat_file: str = "/var/lib/trajrl/heartbeat"
     team_keys: set[str] = field(default_factory=set)
-    pinned_rails: dict | None = field(default_factory=lambda: dict(DEFAULT_RAILS))
+    pinned_rails: dict | list[dict] | None = field(default_factory=lambda: [dict(r) for r in DEFAULT_RAILS])
     dry_run: bool = False
 
 
@@ -43,7 +47,7 @@ def from_env(env: dict[str, str] | None = None) -> Config:
     elif rails_env:
         rails = json.loads(rails_env)
     else:
-        rails = dict(DEFAULT_RAILS)
+        rails = [dict(r) for r in DEFAULT_RAILS]
     return Config(
         wallet=need("TRAJRL_WALLET"),
         hotkey=need("TRAJRL_HOTKEY"),

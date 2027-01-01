@@ -1,0 +1,292 @@
+{
+ "expected": {
+  "accounts": [
+   {
+    "closing_uusd": 0,
+    "coldkey": "5CK_A",
+    "gross_uusd": 10996199,
+    "hotkeys": [
+     {
+      "alloc_uusd": 2998963,
+      "base_uusd": 2998963,
+      "bonus_uusd": 0,
+      "gross_uusd": 2998963,
+      "hotkey": "5HK_A1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 3600,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 3
+     },
+     {
+      "alloc_uusd": 7997236,
+      "base_uusd": 7997236,
+      "bonus_uusd": 0,
+      "gross_uusd": 7997236,
+      "hotkey": "5HK_A2",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 9600,
+        "spec": "tdx.sbx-4"
+       }
+      ],
+      "uid": 7
+     }
+    ],
+    "net_uusd": 10996199,
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   },
+   {
+    "closing_uusd": 0,
+    "coldkey": "5CK_B",
+    "gross_uusd": 9996545,
+    "hotkeys": [
+     {
+      "alloc_uusd": 9996545,
+      "base_uusd": 9996545,
+      "bonus_uusd": 0,
+      "gross_uusd": 9996545,
+      "hotkey": "5HK_B1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 12000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 5
+     }
+    ],
+    "net_uusd": 9996545,
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   },
+   {
+    "closing_uusd": 0,
+    "coldkey": "5CK_C",
+    "gross_uusd": 999654,
+    "hotkeys": [
+     {
+      "alloc_uusd": 899654,
+      "base_uusd": 999654,
+      "bonus_uusd": 0,
+      "gross_uusd": 999654,
+      "hotkey": "5HK_C1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 1200,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 9
+     }
+    ],
+    "net_uusd": 899654,
+    "opening_uusd": 0,
+    "penalties_uusd": 100000
+   }
+  ],
+  "allocation": null,
+  "bonus": {
+   "b_eff_ppm": 0,
+   "base_uusd": 21992398,
+   "eligible_uusd": 0
+  },
+  "catalog_version": 1,
+  "emission": {
+   "alpha_budget_rao": 147600000000,
+   "alpha_price_uusd": 1490000,
+   "value_uusd": 219924000
+  },
+  "exceptions": [],
+  "inputs_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "netuid": 11,
+  "prices": [
+   {
+    "class": "sandbox",
+    "price_uusd": 833045,
+    "spec": "tdx.sbx-1",
+    "status": "live"
+   },
+   {
+    "class": "sandbox",
+    "price_uusd": 833045,
+    "spec": "tdx.sbx-4",
+    "status": "live"
+   }
+  ],
+  "rails": {
+   "bonus_budget_ppm": 100000,
+   "bonus_cap_ppm": 200000,
+   "bonus_enabled": false,
+   "miner_pool_ppm": 100000,
+   "version": 3
+  },
+  "recycle": {
+   "alloc_uusd": 198031602,
+   "hotkey": "5OWNER",
+   "uid": 0
+  },
+  "rule_version": "pool-v1",
+  "tempo": 112,
+  "v": 1,
+  "weights": [
+   [
+    "5OWNER",
+    0,
+    59011
+   ],
+   [
+    "5HK_A1",
+    3,
+    894
+   ],
+   [
+    "5HK_B1",
+    5,
+    2979
+   ],
+   [
+    "5HK_A2",
+    7,
+    2383
+   ],
+   [
+    "5HK_C1",
+    9,
+    268
+   ]
+  ],
+  "window": {
+   "end_block": 40793,
+   "end_ts": 1763489516,
+   "start_block": 40432,
+   "start_ts": 1763485184
+  }
+ },
+ "input": {
+  "accounts": [
+   {
+    "coldkey": "5CK_A",
+    "hotkeys": [
+     {
+      "hotkey": "5HK_A1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 3600,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 3
+     },
+     {
+      "hotkey": "5HK_A2",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 9600,
+        "spec": "tdx.sbx-4"
+       }
+      ],
+      "uid": 7
+     }
+    ],
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   },
+   {
+    "coldkey": "5CK_B",
+    "hotkeys": [
+     {
+      "hotkey": "5HK_B1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 12000,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 5
+     }
+    ],
+    "opening_uusd": 0,
+    "penalties_uusd": 0
+   },
+   {
+    "coldkey": "5CK_C",
+    "hotkeys": [
+     {
+      "hotkey": "5HK_C1",
+      "orders_uusd": 0,
+      "supply": [
+       {
+        "eligible_muh": 0,
+        "muh": 1200,
+        "spec": "tdx.sbx-1"
+       }
+      ],
+      "uid": 9
+     }
+    ],
+    "opening_uusd": 0,
+    "penalties_uusd": 100000
+   }
+  ],
+  "allocation": null,
+  "catalog_version": 1,
+  "emission": {
+   "alpha_budget_rao": 147600000000,
+   "alpha_price_uusd": 1490000
+  },
+  "exceptions": [],
+  "inputs_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "netuid": 11,
+  "prices": [
+   {
+    "class": "sandbox",
+    "spec": "tdx.sbx-1",
+    "status": "live"
+   },
+   {
+    "class": "sandbox",
+    "spec": "tdx.sbx-4",
+    "status": "live"
+   }
+  ],
+  "rails": {
+   "bonus_budget_ppm": 100000,
+   "bonus_cap_ppm": 200000,
+   "bonus_enabled": false,
+   "miner_pool_ppm": 100000,
+   "version": 3
+  },
+  "recycle": {
+   "hotkey": "5OWNER",
+   "uid": 0
+  },
+  "rule_version": "pool-v1",
+  "tempo": 112,
+  "v": 1,
+  "window": {
+   "end_block": 40793,
+   "end_ts": 1763489516,
+   "start_block": 40432,
+   "start_ts": 1763485184
+  }
+ },
+ "name": "pool_share"
+}

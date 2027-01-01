@@ -15,6 +15,8 @@ from trajrl_validator.mechanism import derive  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "spec" / "vectors"
 RAILS = {"version": 2, "bonus_enabled": False, "bonus_budget_ppm": 100000, "bonus_cap_ppm": 200000}
+# Rails v3: the miners' pool is 10% of the emission, the rest is recycled.
+RAILS_V3 = {**RAILS, "version": 3, "miner_pool_ppm": 100000}
 
 
 def price(spec, status="live", cls="sandbox"):
@@ -97,6 +99,18 @@ CASES = {
         acct("5CK_B", [hk("5HK_B1", 5, [("tdx.sbx-1", 7, 0)])]),
         acct("5CK_C", [hk("5HK_C1", 9, [("tdx.sbx-1", 1_000_000_000, 0)])]),
     ]),
+    # Rails v3: the same three providers as "basic" share 10% of the emission; 90% is recycled.
+    "pool_share": base(112, [
+        acct("5CK_A", [hk("5HK_A1", 3, [("tdx.sbx-1", 3 * 1200, 0)]), hk("5HK_A2", 7, [("tdx.sbx-4", 4 * 2 * 1200, 0)])]),
+        acct("5CK_B", [hk("5HK_B1", 5, [("tdx.sbx-1", 10 * 1200, 0)])]),
+        acct("5CK_C", [hk("5HK_C1", 9, [("tdx.sbx-1", 1200, 0)])], pen=100_000),
+    ], rails=RAILS_V3),
+    # Rails v3 with a carried balance and an unmappable key: both come off the 10% pool, never off the rest.
+    "pool_share_carry": base(113, [
+        acct("5CK_A", [hk("5HK_DEAD", None, [("tdx.sbx-1", 5000, 0)]),
+                       hk("5HK_LIVE", 4, [("tdx.sbx-1", 15000, 0)])], opening=2_000_000),
+        acct("5CK_B", [hk("5HK_B1", 5, [("tdx.sbx-1", 1000, 0)])], pen=200_000_000),
+    ], rails=RAILS_V3),
 }
 
 

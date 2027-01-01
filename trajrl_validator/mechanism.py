@@ -72,6 +72,15 @@ def u16_weights(entries: list[tuple[str, int, int]], total: int) -> list[list]:
 
 
 RULE_VERSION = "pool-v1"
+PPM = 1_000_000
+
+
+def miner_pool_ppm(rails: dict) -> int:
+    """The part of the emission the miners' pool gets, in ppm. Rails without the key (v2) mean all of it."""
+    ppm = rails.get("miner_pool_ppm", PPM)
+    if not isinstance(ppm, int) or isinstance(ppm, bool) or not 0 <= ppm <= PPM:
+        raise StatementError("miner_pool_ppm must be an integer from 0 to 1000000")
+    return ppm
 
 
 def pool_price(value: int, total_muh: int) -> int:
@@ -87,6 +96,8 @@ def derive(inp: dict) -> dict:
     value = _int(em["alpha_budget_rao"], "alpha_budget_rao") * _int(
         em["alpha_price_uusd"], "alpha_price_uusd") // 1_000_000_000
     em["value_uusd"] = value
+    # The miners' pool is a part of the emission (rails.miner_pool_ppm); the rest is recycled below.
+    pool = value * miner_pool_ppm(rails) // PPM
 
     total_muh = 0
     for acct in r["accounts"]:
@@ -95,7 +106,7 @@ def derive(inp: dict) -> dict:
                 raise StatementError("orders_uusd must be 0")
             for s in hk.get("supply", []):
                 total_muh += _int(s["muh"], "muh")
-    price = pool_price(value, total_muh)
+    price = pool_price(pool, total_muh)
     prices: dict[str, int] = {}
     for p in r["prices"]:
         if p["spec"] in prices:
@@ -129,9 +140,9 @@ def derive(inp: dict) -> dict:
                     raise StatementError("eligible_muh while bonus disabled")
                 base += muh
                 elig += prices[s["spec"]] * emuh // 1000
-            # pool-v1: the exact share of the pool, value * muh_h // total_muh (rounding dust ≤ 1 per hotkey);
+            # pool-v1: the exact share of the pool, pool * muh_h // total_muh (rounding dust ≤ 1 per hotkey);
             # price_uusd is the published per-unit-hour figure, not the multiplier.
-            base = value * base // total_muh if total_muh else 0
+            base = pool * base // total_muh if total_muh else 0
             hk["base_uusd"] = base
             hk["_elig"] = elig
             base_total += base
@@ -164,9 +175,9 @@ def derive(inp: dict) -> dict:
             allocs.append((hk, x))
 
     total = sum(x for _, x in allocs)
-    if total > value:
+    if total > pool:
         for hk, x in allocs:
-            hk["alloc_uusd"] = x * value // total if value else 0
+            hk["alloc_uusd"] = x * pool // total if pool else 0
     paid = sum(hk["alloc_uusd"] for hk, _ in allocs)
 
     rec = r["recycle"]
@@ -187,7 +198,25 @@ def derive(inp: dict) -> dict:
     return r
 
 
-def check_rails(result: dict, *, pinned_rails: dict | None = None,
+def rails_pinned(rails: dict, pinned: dict | list[dict]) -> list[str]:
+    """Which pinned keys the statement's rails differ in; empty when they equal one of the pinned sets.
+
+    `pinned` is one set of rails or a list of accepted sets. `miner_pool_ppm` is compared even when a set
+    does not name it (it then means the whole emission), so no statement can shrink or grow the pool unpinned.
+    """
+    best: list[str] | None = None
+    for want in (pinned if isinstance(pinned, list) else [pinned]):
+        want = {"miner_pool_ppm": PPM, **want}
+        diff = [k for k, v in want.items()
+                if (rails.get(k, PPM) if k == "miner_pool_ppm" else rails.get(k)) != v]
+        if not diff:
+            return []
+        if best is None or len(diff) < len(best):
+            best = diff
+    return best or []
+
+
+def check_rails(result: dict, *, pinned_rails: dict | list[dict] | None = None,
                 team_keys: set[str] | None = None,
                 prev_closing: dict[str, int] | None = None,
                 owner_hotkey: str | None = None) -> list[str]:
@@ -211,9 +240,7 @@ def check_rails(result: dict, *, pinned_rails: dict | None = None,
 
     rails = result["rails"]
     if pinned_rails is not None:
-        for k, v in pinned_rails.items():
-            if rails.get(k) != v:
-                fails.append(f"constitution:{k}")
+        fails += [f"constitution:{k}" for k in rails_pinned(rails, pinned_rails)]
 
     used = {s["spec"] for a in result["accounts"] for h in a["hotkeys"] for s in h.get("supply", [])}
     for p in result["prices"]:
@@ -244,4 +271,9 @@ def check_rails(result: dict, *, pinned_rails: dict | None = None,
                 fails.append(f"continuity:dropped:{ck}")
     if paid > value:
         fails.append("payout_cap:total")
+    try:
+        if paid > value * miner_pool_ppm(rails) // PPM:
+            fails.append("payout_cap:pool")
+    except StatementError:
+        pass                                     # already reported by integrity:derive
     return sorted(set(fails))

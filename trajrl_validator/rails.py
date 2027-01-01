@@ -32,7 +32,7 @@ def well_formed(w: object) -> bool:
         for p in w))
 
 
-def decide(result: dict | None, *, pinned_rails: dict | None, team_keys: set[str],
+def decide(result: dict | None, *, pinned_rails: dict | list[dict] | None, team_keys: set[str],
            prev_closing: dict[str, int] | None, cached: list | None,
            owner_hotkey: str) -> Decision:
     failures: list[str] = []

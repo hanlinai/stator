@@ -1,7 +1,9 @@
 # SN11 allocation statement — v1
 
 Status: v1, centrally settled. Rule `pool-v1` since 2026-11-30: the miners' emission is split in proportion to
-verified unit-hours (docs/superpowers/specs/2026-11-30-pool-split-design.md). Statements before that say
+verified unit-hours (docs/superpowers/specs/2026-11-30-pool-split-design.md). With rails v3 the miners' pool is
+`rails.miner_pool_ppm` of the emission (100000, that is 10%) and the rest is recycled to the owner hotkey; rails
+without that key (v2) give the pool the whole emission. Statements before 2026-11-30 say
 `baseline-v1` (a price per unit-hour clamped to market references) and are no longer accepted by validators. The provider site (`trajrl-provider`) computes and
 signs one statement per native tempo. Validators (`trajrl_validator`) verify the
 signature, **re-derive every number they can from the statement's own line
@@ -43,8 +45,9 @@ verify. The validator verifies against the digest it recomputed itself.
   "window": { "start_block": 0, "end_block": 360, "start_ts": 0, "end_ts": 4320 },
   "rule_version": "pool-v1",
   "catalog_version": 1,
-  "rails": {                             // constitution; validator pins and compares (all four keys)
-    "version": 2,
+  "rails": {                             // constitution; validator pins and compares (every key)
+    "version": 3,
+    "miner_pool_ppm": 100000,            // the miners' pool: 10% of the emission. Absent (rails v2): all of it
     "bonus_enabled": false,
     "bonus_budget_ppm": 100000,          // 10% network bonus budget (inert while off)
     "bonus_cap_ppm": 200000              // 20% per-interval bonus cap (inert while off)
@@ -84,12 +87,16 @@ verify. The validator verifies against the digest it recomputed itself.
 Every `orders_uusd` must be 0 (derivation refuses anything else). Then:
 
 ```
+pool      = value_uusd * miner_pool_ppm // 1_000_000   (miner_pool_ppm = 1_000_000 when rails do not name it)
 total_muh = Σ over every supply line of every hotkey: muh
-price     = value_uusd * 1000 // total_muh      if total_muh > 0, else 0
+price     = pool * 1000 // total_muh            if total_muh > 0, else 0
 P[spec]   = price for every entry of prices      (stated as prices[].price_uusd)
-base_h    = value_uusd * Σ_s muh_s // total_muh  if total_muh > 0, else 0   (the exact share; dust ≤ 1 per hotkey)
+base_h    = pool * Σ_s muh_s // total_muh        if total_muh > 0, else 0   (the exact share; dust ≤ 1 per hotkey)
 eligible_h = Σ_s P[s] * eligible_muh_s // 1000
 ```
+
+`miner_pool_ppm` must be an integer from 0 to 1000000 (derivation refuses anything else). The part of the emission
+outside the pool is never paid to a miner: it is in `recycle.alloc_uusd` below.
 
 `price` is what a reference-unit-hour earned, for display and for valuing penalties; each hotkey's base is its
 exact share of the pool, not `price × muh`, so flooring the price loses nothing.
@@ -118,10 +125,10 @@ hotkeys in the denominator**; unmappable shares stay unallocated (they recycle):
 a_h = net * gross_h // G   if uid != null and G > 0   else 0
 ```
 
-Payout cap (never pay more than the emission value; never more than net; a guard, since Σ base ≤ value):
+Payout cap (never pay more than the pool; never more than net; a guard, since Σ base ≤ pool):
 
 ```
-T = Σ all a_h ;  if T > value_uusd:  a_h = a_h * value_uusd // T
+T = Σ all a_h ;  if T > pool:  a_h = a_h * pool // T
 alloc_uusd_h = a_h
 recycle.alloc_uusd = value_uusd − Σ alloc_uusd_h
 ```
@@ -144,11 +151,11 @@ give (65535 − Σ q_i) extra units, one each, by r_i descending, ties by uid as
 | Integrity | signature, digest, `v`, netuid, tempo == envelope tempo, every derived field (`prices[].price_uusd` included) equals the stated field, weights sum to 65535 |
 | Rule | `rule_version == "pool-v1"` |
 | Monotone | tempo ≥ last applied tempo (anti-replay) |
-| Constitution | `rails` equals the validator's pinned rails |
+| Constitution | `rails` equals one of the validator's pinned sets of rails (v2 or v3 by default); `miner_pool_ppm` is compared even when a pinned set does not name it |
 | Catalog only | every `supply.spec` is in `prices` with `status == "live"`; no duplicate specs |
 | Verified supply only | a hotkey with zero `muh` and zero `orders_uusd` has `alloc_uusd == 0` (implied by derivation) |
 | No self-payment | no hotkey or coldkey in the validator's pinned team list receives alloc > 0 (recycle hotkey excepted) |
-| Payout cap | Σ alloc ≤ value_uusd and per coldkey Σ alloc ≤ net |
+| Payout cap | Σ alloc ≤ pool ≤ value_uusd and per coldkey Σ alloc ≤ net |
 | Ledger continuity | if the validator holds the statement for `tempo − 1`, each coldkey's `opening_uusd` equals that statement's `closing_uusd` (0 if absent) |
 
 ## Follow policy
