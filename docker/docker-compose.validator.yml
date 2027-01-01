@@ -1,21 +1,40 @@
-# Validator for SN11. Pin STATOR_MASTER_HOTKEY and STATOR_OWNER_HOTKEY from the
-# subnet's published values (docs/validator.md, "Published hotkeys") — never from
-# the provider API. A setting's former name (TRAJRL_*) is still read when the new one is not set.
+# Validator for SN11. Set STATOR_WALLET, STATOR_HOTKEY, STATOR_MASTER_HOTKEY and STATOR_OWNER_HOTKEY (in the
+# shell or in an env file given with --env-file); the validator stops at start, naming the one that is missing.
+# Pin the two hotkeys from the subnet's published values (docs/validator.md, "Published hotkeys") — never from
+# the provider API. Every other setting has its default in the validator (docs/validator.md, "Configuration").
 services:
   validator:
     build: { context: .., dockerfile: docker/Dockerfile.validator }
     image: stator-validator:local
     restart: unless-stopped
     network_mode: host
+    # A name without a value passes your own setting through, and nothing when you have not set it.
     environment:
-      STATOR_WALLET: ${STATOR_WALLET:-${TRAJRL_WALLET:-}}
-      STATOR_HOTKEY: ${STATOR_HOTKEY:-${TRAJRL_HOTKEY:-}}
-      STATOR_API: ${STATOR_API:-${TRAJRL_API:-https://provider.stator.io}}
-      STATOR_MASTER_HOTKEY: ${STATOR_MASTER_HOTKEY:-${TRAJRL_MASTER_HOTKEY:-}}
-      STATOR_OWNER_HOTKEY: ${STATOR_OWNER_HOTKEY:-${TRAJRL_OWNER_HOTKEY:-}}
-      STATOR_NETUID: ${STATOR_NETUID:-${TRAJRL_NETUID:-11}}
-      STATOR_NETWORK: ${STATOR_NETWORK:-${TRAJRL_NETWORK:-finney}}
-      STATOR_TEAM_KEYS: ${STATOR_TEAM_KEYS:-${TRAJRL_TEAM_KEYS:-}}
+      - STATOR_WALLET
+      - STATOR_HOTKEY
+      - STATOR_API
+      - STATOR_MASTER_HOTKEY
+      - STATOR_OWNER_HOTKEY
+      - STATOR_NETUID
+      - STATOR_NETWORK
+      - STATOR_TEAM_KEYS
+      - STATOR_PINNED_RAILS
+      - STATOR_POLL_S
+      - STATOR_RESUBMIT_BLOCKS
+      - STATOR_DRY_RUN
+      # their former names, still read when the new one is not set
+      - TRAJRL_WALLET
+      - TRAJRL_HOTKEY
+      - TRAJRL_API
+      - TRAJRL_MASTER_HOTKEY
+      - TRAJRL_OWNER_HOTKEY
+      - TRAJRL_NETUID
+      - TRAJRL_NETWORK
+      - TRAJRL_TEAM_KEYS
+      - TRAJRL_PINNED_RAILS
+      - TRAJRL_POLL_S
+      - TRAJRL_RESUBMIT_BLOCKS
+      - TRAJRL_DRY_RUN
     volumes:
       - ${HOME}/.bittensor/wallets:/root/.bittensor/wallets:ro
       # The volume and its path keep their former name: under a new one the validator would start with no state.

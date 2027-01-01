@@ -1,5 +1,6 @@
 """The compose file passes a setting under its new name, taking the value from the former name when only
 that is set, and keeps the state volume an existing deployment already has."""
+import json
 import os
 import pathlib
 import re
@@ -13,29 +14,53 @@ C = F.read_text()
 D = pathlib.Path(__file__).parent.parent.joinpath("docker/Dockerfile.validator").read_text()
 
 
-def test_compose_passes_old_names():
-    for name in ["WALLET", "HOTKEY", "API", "MASTER_HOTKEY", "OWNER_HOTKEY", "NETUID", "NETWORK", "TEAM_KEYS"]:
-        assert re.search(rf"STATOR_{name}: \$\{{STATOR_{name}:-\$\{{TRAJRL_{name}", C), name
-    assert "${STATOR_API:-${TRAJRL_API:-https://provider.stator.io}}" in C
+NAMES = ["WALLET", "HOTKEY", "API", "MASTER_HOTKEY", "OWNER_HOTKEY", "NETUID", "NETWORK", "TEAM_KEYS", "PINNED_RAILS",
+         "POLL_S", "RESUBMIT_BLOCKS", "DRY_RUN"]
 
 
-def test_compose_has_no_required_marker():
-    # Compose evaluates a nested ${OLD:?…} even when the new name is set, so the file cannot require a value:
-    # the validator itself stops with "missing required env STATOR_…".
-    assert ":?" not in C
+def test_compose_passes_both_families_through():
+    # A name with no value passes the operator's own setting into the container, where the validator decides
+    # (STATOR_* first). The file gives no values of its own: one would hide the other family's.
+    for name in NAMES:
+        for family in ("STATOR_", "TRAJRL_"):
+            assert re.search(rf"^      - {family}{name}$", C, re.M), family + name
+    assert "${" not in C.replace("${HOME}", "")
+
+
+def passed(config_json):
+    # In compose's resolved configuration a name the operator did not set is null: it is not passed at all.
+    e = json.loads(config_json)["services"]["validator"].get("environment", {})
+    return {k: v for k, v in e.items() if v is not None}
+
+
+def config(env):
+    if shutil.which("docker") is None or subprocess.run(["docker", "compose", "version"], capture_output=True).returncode:
+        pytest.skip("no docker compose here")
+    r = subprocess.run(["docker", "compose", "-f", str(F), "config", "--format", "json"], capture_output=True, text=True,
+                       env={"PATH": os.environ["PATH"], "HOME": "/h", **env})
+    assert r.returncode == 0, r.stderr
+    return passed(r.stdout)
 
 
 @pytest.mark.parametrize("prefix", ["TRAJRL_", "STATOR_"])
 def test_compose_resolves_either_family(prefix):
-    if shutil.which("docker") is None or subprocess.run(["docker", "compose", "version"], capture_output=True).returncode:
-        pytest.skip("no docker compose here")
-    e = {"PATH": os.environ["PATH"], "HOME": "/h",
-         **{prefix + k: v for k, v in {"WALLET": "w", "HOTKEY": "k", "MASTER_HOTKEY": "m", "OWNER_HOTKEY": "o", "API": "https://x"}.items()}}
-    r = subprocess.run(["docker", "compose", "-f", str(F), "config"], capture_output=True, text=True, env=e)
+    given = {prefix + k: v for k, v in {"WALLET": "w", "HOTKEY": "k", "MASTER_HOTKEY": "m", "OWNER_HOTKEY": "o", "API": "https://x"}.items()}
+    assert config(given) == given  # exactly what the operator set, under the names they used
+
+
+def test_compose_keeps_an_empty_value_and_both_names():
+    got = config({"STATOR_TEAM_KEYS": "", "TRAJRL_TEAM_KEYS": "k", "STATOR_API": "https://new", "TRAJRL_API": "https://old"})
+    assert got == {"STATOR_TEAM_KEYS": "", "TRAJRL_TEAM_KEYS": "k", "STATOR_API": "https://new", "TRAJRL_API": "https://old"}
+
+
+def test_compose_reads_an_env_file(tmp_path):
+    (tmp_path / "e").write_text("TRAJRL_WALLET=w\nTRAJRL_API=https://x\n")
+    if shutil.which("docker") is None:
+        pytest.skip("no docker here")
+    r = subprocess.run(["docker", "compose", "--env-file", str(tmp_path / "e"), "-f", str(F), "config", "--format", "json"],
+                       capture_output=True, text=True, env={"PATH": os.environ["PATH"], "HOME": "/h"})
     assert r.returncode == 0, r.stderr
-    for line in ["STATOR_WALLET: w", "STATOR_HOTKEY: k", "STATOR_MASTER_HOTKEY: m", "STATOR_OWNER_HOTKEY: o",
-                 "STATOR_API: https://x", 'STATOR_NETUID: "11"']:
-        assert line in r.stdout, line
+    assert passed(r.stdout) == {"TRAJRL_WALLET": "w", "TRAJRL_API": "https://x"}
 
 
 def test_compose_keeps_state_volume():
