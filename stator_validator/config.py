@@ -18,10 +18,11 @@ DEFAULT_RAILS = [RAILS_V2, RAILS_V3]
 
 
 def default_state_dir(root: Path = Path("/var/lib")) -> Path:
-    """Where the state and heartbeat files are kept: the former directory where a validator already has its
-    state (an empty new one would forget the last weights it landed), else the new one."""
+    """Where the state and heartbeat files are kept: the former directory where there is one (a host that
+    already ran the validator, and the image, whose volume is mounted there: an empty new directory would
+    forget the last weights it landed), else the new one."""
     old = root / "trajrl"
-    return old if (old / "validator-state.json").exists() else root / "stator"
+    return old if old.is_dir() else root / "stator"
 
 
 @dataclass

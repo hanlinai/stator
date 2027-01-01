@@ -40,8 +40,7 @@ def test_missing_required_names_the_new_variable():
 
 def test_state_dir_prefers_existing_old(tmp_path):
     assert default_state_dir(tmp_path) == tmp_path / "stator"
-    (tmp_path / "trajrl").mkdir()
-    (tmp_path / "trajrl" / "validator-state.json").write_text("{}")
+    (tmp_path / "trajrl").mkdir()  # as in the image, whose volume is mounted here, and on a host that used it
     assert default_state_dir(tmp_path) == tmp_path / "trajrl"
 
 

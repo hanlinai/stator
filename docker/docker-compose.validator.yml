@@ -1,23 +1,24 @@
-# Validator for SN11. Pin TRAJRL_MASTER_HOTKEY and TRAJRL_OWNER_HOTKEY from the
+# Validator for SN11. Pin STATOR_MASTER_HOTKEY and STATOR_OWNER_HOTKEY from the
 # subnet's published values (docs/validator.md, "Published hotkeys") — never from
-# the provider API.
+# the provider API. A setting's former name (TRAJRL_*) is still read when the new one is not set.
 services:
   validator:
     build: { context: .., dockerfile: docker/Dockerfile.validator }
-    image: trajrl-validator:local
+    image: stator-validator:local
     restart: unless-stopped
     network_mode: host
     environment:
-      TRAJRL_WALLET: ${TRAJRL_WALLET:?wallet name}
-      TRAJRL_HOTKEY: ${TRAJRL_HOTKEY:?hotkey name}
-      TRAJRL_API: ${TRAJRL_API:-https://provider.stator.io}
-      TRAJRL_MASTER_HOTKEY: ${TRAJRL_MASTER_HOTKEY:?master hotkey ss58}
-      TRAJRL_OWNER_HOTKEY: ${TRAJRL_OWNER_HOTKEY:?owner hotkey ss58}
-      TRAJRL_NETUID: ${TRAJRL_NETUID:-11}
-      TRAJRL_NETWORK: ${TRAJRL_NETWORK:-finney}
-      TRAJRL_TEAM_KEYS: ${TRAJRL_TEAM_KEYS:-}
+      STATOR_WALLET: ${STATOR_WALLET:-${TRAJRL_WALLET:-}}
+      STATOR_HOTKEY: ${STATOR_HOTKEY:-${TRAJRL_HOTKEY:-}}
+      STATOR_API: ${STATOR_API:-${TRAJRL_API:-https://provider.stator.io}}
+      STATOR_MASTER_HOTKEY: ${STATOR_MASTER_HOTKEY:-${TRAJRL_MASTER_HOTKEY:-}}
+      STATOR_OWNER_HOTKEY: ${STATOR_OWNER_HOTKEY:-${TRAJRL_OWNER_HOTKEY:-}}
+      STATOR_NETUID: ${STATOR_NETUID:-${TRAJRL_NETUID:-11}}
+      STATOR_NETWORK: ${STATOR_NETWORK:-${TRAJRL_NETWORK:-finney}}
+      STATOR_TEAM_KEYS: ${STATOR_TEAM_KEYS:-${TRAJRL_TEAM_KEYS:-}}
     volumes:
       - ${HOME}/.bittensor/wallets:/root/.bittensor/wallets:ro
+      # The volume and its path keep their former name: under a new one the validator would start with no state.
       - trajrl-state:/var/lib/trajrl
 volumes:
   trajrl-state:
