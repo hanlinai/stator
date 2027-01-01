@@ -5,7 +5,7 @@ verified unit-hours (docs/superpowers/specs/2026-11-30-pool-split-design.md). Wi
 `rails.miner_pool_ppm` of the emission (100000, that is 10%) and the rest is recycled to the owner hotkey; rails
 without that key (v2) give the pool the whole emission. Statements before 2026-11-30 say
 `baseline-v1` (a price per unit-hour clamped to market references) and are no longer accepted by validators. The provider site (`trajrl-provider`) computes and
-signs one statement per native tempo. Validators (`trajrl_validator`) verify the
+signs one statement per native tempo. Validators (`stator_validator`) verify the
 signature, **re-derive every number they can from the statement's own line
 items**, check the rails, and submit the resulting weights. Nothing in the
 statement is trusted because it is stated; it is trusted because it recomputes.
@@ -31,6 +31,8 @@ Signed message (utf-8 bytes, raw sr25519, **no** `<Bytes>` wrapping):
 ```
 trajrl-sn11:tempo:v1:{netuid}:{tempo}:{digest}
 ```
+
+The prefix `trajrl-sn11` is a protocol constant and does not follow the product's name.
 
 The validator pins the master hotkey in local config; `signer` is never used to
 verify. The validator verifies against the digest it recomputed itself.

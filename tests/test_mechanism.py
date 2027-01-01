@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from trajrl_validator.mechanism import (U16, StatementError, check_rails, derive,
+from stator_validator.mechanism import (U16, StatementError, check_rails, derive,
                                         median_floor, strip, u16_weights)
 from conftest import load_vectors
 
@@ -103,7 +103,7 @@ def test_unknown_spec_fails_derive():
 def test_constitution_pinned():
     r = _basic()
     r["rails"]["bonus_enabled"] = True
-    from trajrl_validator.config import DEFAULT_RAILS
+    from stator_validator.config import DEFAULT_RAILS
     assert "constitution:bonus_enabled" in check_rails(r, pinned_rails=DEFAULT_RAILS)
     assert check_rails(_basic(), pinned_rails=DEFAULT_RAILS) == []
 
@@ -232,7 +232,7 @@ def test_bad_miner_pool_ppm_is_refused(bad):
 
 
 def test_default_pin_accepts_rails_v2_and_v3_and_nothing_else():
-    from trajrl_validator.config import DEFAULT_RAILS
+    from stator_validator.config import DEFAULT_RAILS
     assert check_rails(_exp("basic"), pinned_rails=DEFAULT_RAILS) == []
     assert check_rails(_exp("pool_share"), pinned_rails=DEFAULT_RAILS) == []
 
@@ -257,7 +257,7 @@ def test_default_pin_accepts_rails_v2_and_v3_and_nothing_else():
 
 
 def test_a_single_pinned_set_without_the_key_pins_the_whole_emission():
-    from trajrl_validator.config import RAILS_V2
+    from stator_validator.config import RAILS_V2
     assert check_rails(_exp("basic"), pinned_rails=RAILS_V2) == []
     assert "constitution:miner_pool_ppm" in check_rails(_exp("pool_share"), pinned_rails=RAILS_V2)
 
@@ -273,7 +273,7 @@ def test_paying_miners_more_than_the_pool_is_refused():
 
 
 def test_pinned_rails_env_takes_an_object_or_a_list():
-    from trajrl_validator.config import DEFAULT_RAILS, RAILS_V3, from_env
+    from stator_validator.config import DEFAULT_RAILS, RAILS_V3, from_env
     env = {"TRAJRL_WALLET": "w", "TRAJRL_HOTKEY": "h", "TRAJRL_MASTER_HOTKEY": "m", "TRAJRL_OWNER_HOTKEY": "o"}
     assert from_env(env).pinned_rails == DEFAULT_RAILS
     assert from_env(env).api == "https://provider.stator.io"

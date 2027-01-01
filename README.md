@@ -12,12 +12,10 @@ This repository holds the subnet's design, the allocation statement spec, and th
 | `docs/validator.md` | Running a validator |
 | `spec/statement-v1.md` | The signed allocation statement: format, normative derivation, rails |
 | `spec/vectors/` | Golden vectors shared with the TypeScript settlement (`trajrl-provider`) |
-| `trajrl_validator/` | The validator |
+| `stator_validator/` | The validator |
 | `scripts/gen_vectors.py` | Regenerates the vectors from the reference derivation |
 
-Stator was TrajRL until January 2027. The names in the code are unchanged: the program `trajrl-validator`, the package
-`trajrl_validator`, the `TRAJRL_*` variables and the signature prefix `trajrl-sn11:`. The provider site's address is
-`provider.stator.io` (release 1.1.0); `provider.trajrl.com` still answers with the same statements.
+Stator was TrajRL until January 2027. The former names still work and need no change: the commands `trajrl-validator` and `trajrl-health`, `python -m trajrl_validator.verify`, every `TRAJRL_*` variable (a `STATOR_*` variable wins when both are set), `https://provider.trajrl.com`, and an existing `/var/lib/trajrl`.
 
 ## v1 in one paragraph
 
@@ -35,12 +33,12 @@ Eleven's agent allocation has a slot in the statement (`allocation`), empty in v
 uv venv && uv pip install -e '.[chain,dev]'
 pytest                                   # 63 tests, includes the shared golden vectors
 
-export TRAJRL_WALLET=my-wallet TRAJRL_HOTKEY=my-hotkey
-export TRAJRL_MASTER_HOTKEY=5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6   # SN11 production, docs/validator.md "Published hotkeys"
-export TRAJRL_OWNER_HOTKEY=5ECzcM7sixWNEeD6RbpeEHW1YcYMFejwHuvDBgQxVSjGyrMS
-export TRAJRL_API=https://provider.stator.io
-trajrl-validator --once --dry-run        # verify + re-derive + log the vector, no chain write
-trajrl-validator                         # run
+export STATOR_WALLET=my-wallet STATOR_HOTKEY=my-hotkey
+export STATOR_MASTER_HOTKEY=5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6   # SN11 production, docs/validator.md "Published hotkeys"
+export STATOR_OWNER_HOTKEY=5ECzcM7sixWNEeD6RbpeEHW1YcYMFejwHuvDBgQxVSjGyrMS
+export STATOR_API=https://provider.stator.io
+stator-validator --once --dry-run        # verify + re-derive + log the vector, no chain write
+stator-validator                         # run
 ```
 
 Or with Docker: `docker compose -f docker/docker-compose.validator.yml up -d`. Details in `docs/validator.md`.
@@ -50,5 +48,5 @@ Or with Docker: `docker compose -f docker/docker-compose.validator.yml up -d`. D
 ```bash
 curl -s https://provider.stator.io/api/subnet/v1/tempo/1234 > t.json
 curl -s https://provider.stator.io/api/subnet/v1/tempo/1233 > prev.json
-TRAJRL_MASTER_HOTKEY=5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6 python -m trajrl_validator.verify t.json --prev prev.json
+STATOR_MASTER_HOTKEY=5F4xLB3qWEG93R2tvyjMBz968k7REBsE2qphnTnHfHSaH9F6 python -m stator_validator.verify t.json --prev prev.json
 ```

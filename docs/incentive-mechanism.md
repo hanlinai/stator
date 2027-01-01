@@ -3,7 +3,7 @@
 Date: 2027-01-01. Each rule is marked **Live** (deployed), **Decided** (approved, being built) or **Planned**.
 
 Normative sources: the allocation statement is `spec/statement-v1.md`. The Live rule `pool-v1` is derived by
-`trajrl_validator/mechanism.py` here and pinned by `spec/vectors`; from the switch tempo, the provider site computes
+`stator_validator/mechanism.py` here and pinned by `spec/vectors`; from the switch tempo, the provider site computes
 `pool-v3` and validators set its signed weights. Where this document and those differ, they win.
 
 ## In one paragraph
@@ -240,7 +240,7 @@ managed hotkey and the remainder to the owner hotkey; the provider site credits 
 section 2.
 
 **Under `pool-v1` (Live until the switch),** validators re-derive every number of the statement and check it against
-pinned rails before submitting weights (`trajrl_validator/rails.py`, `docs/validator.md`).
+pinned rails before submitting weights (`stator_validator/rails.py`, `docs/validator.md`).
 
 ## 5. Rules for miners
 

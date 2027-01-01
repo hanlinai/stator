@@ -1,10 +1,3 @@
-"""TrajRL SN11 validator."""
-import os
-
-__version__ = "1.1.0"
-
-
-def release_version() -> str:
-    """The version this validator reports: the image's release (TRAJRL_VALIDATOR_VERSION) when an image sets it,
-    else this package's. One number for operators, logs and the provider's validator roster."""
-    return os.environ.get("TRAJRL_VALIDATOR_VERSION", "").strip() or __version__
+"""The validator's former package name. It forwards to stator_validator, so that an entry point or a command made
+before the rename (trajrl-validator, python -m trajrl_validator.verify) keeps working."""
+from stator_validator import __version__, release_version  # noqa: F401

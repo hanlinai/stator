@@ -18,7 +18,7 @@ def master():
 
 
 def make_envelope(kp, result: dict, netuid: int = 11) -> dict:
-    from trajrl_validator.sync import tempo_message
+    from stator_validator.sync import tempo_message
     rj = json.dumps(result, separators=(",", ":"), sort_keys=True)
     digest = hashlib.sha256(rj.encode()).hexdigest()
     sig = kp.sign(tempo_message(netuid, result["tempo"], digest).encode()).hex()
