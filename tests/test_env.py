@@ -1,5 +1,5 @@
 """STATOR_* is read first; TRAJRL_* (the former name) is still read."""
-from trajrl_validator.env import env, shadowed
+from stator_validator.env import env, shadowed
 
 
 def test_new_name_read():

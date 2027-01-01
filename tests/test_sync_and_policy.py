@@ -2,10 +2,10 @@ import copy
 import json
 
 from conftest import load_vectors, make_envelope
-from trajrl_validator.chain import extrinsic_ok, resolve_uids
-from trajrl_validator.rails import decide
-from trajrl_validator.schedule import should_submit
-from trajrl_validator.sync import verify_envelope
+from stator_validator.chain import extrinsic_ok, resolve_uids
+from stator_validator.rails import decide
+from stator_validator.schedule import should_submit
+from stator_validator.sync import verify_envelope
 
 BASIC = {v["name"]: v["expected"] for v in load_vectors()}["basic"]
 
@@ -61,7 +61,7 @@ def test_policy_falls_back_to_cache_then_recycle():
 
 
 def test_policy_refuses_recycle_to_another_hotkey():
-    from trajrl_validator.mechanism import derive, strip
+    from stator_validator.mechanism import derive, strip
     r = copy.deepcopy(BASIC)
     r["recycle"]["hotkey"] = "5ATTACKER"
     r = derive(strip(r))  # every number re-derives: only the recycle target is wrong
@@ -109,8 +109,8 @@ def test_extrinsic_ok():
 
 def test_tick_dry_run(master, tmp_path, monkeypatch):
     import httpx
-    from trajrl_validator import validator
-    from trajrl_validator.config import DEFAULT_RAILS, Config
+    from stator_validator import validator
+    from stator_validator.config import DEFAULT_RAILS, Config
 
     env = make_envelope(master, BASIC)
 
@@ -129,9 +129,9 @@ def test_tick_dry_run(master, tmp_path, monkeypatch):
 
 def test_tick_submits_and_refuses_replay(master, tmp_path):
     import httpx
-    from trajrl_validator import validator
-    from trajrl_validator.chain import ChainView
-    from trajrl_validator.config import Config
+    from stator_validator import validator
+    from stator_validator.chain import ChainView
+    from stator_validator.config import Config
 
     newer = copy.deepcopy(BASIC)
     newer["tempo"] = BASIC["tempo"] + 1
@@ -163,18 +163,18 @@ def test_tick_submits_and_refuses_replay(master, tmp_path):
 # ---- 1.0.1: one release version; a heartbeat every loop, failures included ----
 
 def test_release_version_prefers_the_image(monkeypatch):
-    from trajrl_validator import __version__, release_version
+    from stator_validator import __version__, release_version
     monkeypatch.delenv("TRAJRL_VALIDATOR_VERSION", raising=False)
-    assert release_version() == __version__ == "1.1.0"
+    assert release_version() == __version__ == "1.2.0"
     monkeypatch.setenv("TRAJRL_VALIDATOR_VERSION", "1.1.0-image")
     assert release_version() == "1.1.0-image"
 
 
 def test_a_weight_submission_that_does_not_land_is_reported(master, tmp_path):
     import httpx
-    from trajrl_validator import validator
-    from trajrl_validator.chain import ChainView
-    from trajrl_validator.config import Config
+    from stator_validator import validator
+    from stator_validator.chain import ChainView
+    from stator_validator.config import Config
 
     env = make_envelope(master, BASIC)
 
@@ -192,8 +192,8 @@ def test_a_weight_submission_that_does_not_land_is_reported(master, tmp_path):
 
 
 def test_loop_reports_a_failing_tick(tmp_path):
-    from trajrl_validator import validator
-    from trajrl_validator.config import Config
+    from stator_validator import validator
+    from stator_validator.config import Config
 
     cfg = Config(wallet="w", hotkey="h", state_file=str(tmp_path / "s.json"),
                  heartbeat_file=str(tmp_path / "hb"), master_hotkey="m", owner_hotkey="o")

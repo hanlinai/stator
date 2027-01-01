@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "trajrl-validator"
-version = "1.1.0"
+name = "stator-validator"
+version = "1.2.0"
 description = "Stator (SN11) validator: verifies the signed allocation statement, re-derives it, checks the rails, sets weights."
 requires-python = ">=3.11"
 dependencies = [
@@ -18,11 +18,14 @@ dev = ["pytest>=8.0,<9"]
 chain = ["bittensor>=10.5,<11"]
 
 [project.scripts]
-trajrl-validator = "trajrl_validator.validator:main"
-trajrl-health = "trajrl_validator.validator:healthcheck"
+stator-validator = "stator_validator.validator:main"
+stator-health = "stator_validator.validator:healthcheck"
+# The former names of the two commands.
+trajrl-validator = "stator_validator.validator:main"
+trajrl-health = "stator_validator.validator:healthcheck"
 
 [tool.hatch.build.targets.wheel]
-packages = ["trajrl_validator"]
+packages = ["stator_validator", "trajrl_validator"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

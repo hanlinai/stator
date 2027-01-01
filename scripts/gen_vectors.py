@@ -11,7 +11,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from trajrl_validator.mechanism import derive  # noqa: E402
+from stator_validator.mechanism import derive  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "spec" / "vectors"
 RAILS = {"version": 2, "bonus_enabled": False, "bonus_budget_ppm": 100000, "bonus_cap_ppm": 200000}
