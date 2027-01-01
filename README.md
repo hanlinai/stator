@@ -1,4 +1,6 @@
-# TrajRL · SN11
+# Stator · SN11
+
+Stator (Bittensor SN11) is an open compute marketplace for AI agents, offering verified sandboxes and GPUs on demand.
 
 SN11 is confidential infrastructure for recursive self-improvement on Bittensor (see `docs/about.md`).
 This repository holds the subnet's design, the allocation statement spec, and the **validator**.
@@ -12,6 +14,9 @@ This repository holds the subnet's design, the allocation statement spec, and th
 | `spec/vectors/` | Golden vectors shared with the TypeScript settlement (`trajrl-provider`) |
 | `trajrl_validator/` | The validator |
 | `scripts/gen_vectors.py` | Regenerates the vectors from the reference derivation |
+
+Stator was TrajRL until January 2027. The names in the code are unchanged: the program `trajrl-validator`, the package
+`trajrl_validator`, the `TRAJRL_*` variables, the signature prefix `trajrl-sn11:` and the address `provider.trajrl.com`.
 
 ## v1 in one paragraph
 

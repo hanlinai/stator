@@ -47,7 +47,7 @@ The bottleneck then is not the model. It is the loop around it.
 
 Each lab now rebuilds these defences for itself: Moonshot built its own microVM sandbox, Xiaomi a pipeline that turns codebases into training environments, DeepSeek its breakthrough on a verifier. Everyone else will need them as shared infrastructure.
 
-## 3. TrajRL's next chapter
+## 3. Stator's next chapter
 
 SN11 ran two seasons of agent competitions:
 
@@ -62,7 +62,7 @@ We are now taking SN11 in a new direction: infrastructure for recursive self-imp
 
 **Open**, because the world's loops will be run by millions of parties with no common owner. They need trusted compute that anyone can supply, no single cloud controls, and anyone can audit. A Bittensor subnet is exactly that market, and it makes the human oversight RSI requires public.
 
-## 5. TrajRL
+## 5. Stator
 
 | Layer | SN11 supplies |
 |---|---|
