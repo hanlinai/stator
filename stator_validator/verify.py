@@ -1,7 +1,7 @@
 """Verify a saved statement envelope offline.
 
     curl -s https://provider.stator.io/api/subnet/v1/tempo/1234 > tempo.json
-    TRAJRL_MASTER_HOTKEY=5… python -m trajrl_validator.verify tempo.json [--prev prev.json]
+    STATOR_MASTER_HOTKEY=5… python -m stator_validator.verify tempo.json [--prev prev.json]
 
 Checks the signature against the master key you pin, re-derives every number from the line
 items, checks every rail, and prints the weight vector a validator would submit.
@@ -10,25 +10,25 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 
 from .config import DEFAULT_RAILS
+from .env import env as setting
 from .mechanism import check_rails
 from .rails import closings
 from .sync import verify_envelope
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m trajrl_validator.verify")
+    ap = argparse.ArgumentParser(prog="python -m stator_validator.verify")
     ap.add_argument("envelope")
     ap.add_argument("--prev", help="envelope of tempo-1, for the ledger-continuity rail")
-    ap.add_argument("--master", default=os.environ.get("TRAJRL_MASTER_HOTKEY", ""))
-    ap.add_argument("--netuid", type=int, default=int(os.environ.get("TRAJRL_NETUID", "11")))
-    ap.add_argument("--team", default=os.environ.get("TRAJRL_TEAM_KEYS", ""))
+    ap.add_argument("--master", default=setting("MASTER_HOTKEY", ""))
+    ap.add_argument("--netuid", type=int, default=int(setting("NETUID", "11")))
+    ap.add_argument("--team", default=setting("TEAM_KEYS", ""))
     a = ap.parse_args(argv)
     if not a.master:
-        print("set TRAJRL_MASTER_HOTKEY or --master", file=sys.stderr)
+        print("set STATOR_MASTER_HOTKEY or --master", file=sys.stderr)
         return 2
     env = json.load(open(a.envelope))
     ok, why, res, digest = verify_envelope(env, master_hotkey=a.master, netuid=a.netuid)

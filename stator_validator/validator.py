@@ -1,7 +1,7 @@
 """Main loop: fetch → verify → re-derive + rails → decide → submit.
 
-    trajrl-validator            # run forever
-    trajrl-validator --once     # one tick (useful with TRAJRL_DRY_RUN=1)
+    stator-validator            # run forever
+    stator-validator --once     # one tick (useful with STATOR_DRY_RUN=1)
 """
 from __future__ import annotations
 
@@ -13,7 +13,8 @@ import time
 import httpx
 
 from . import release_version
-from .config import Config, from_env
+from .config import Config, default_state_dir, from_env
+from .env import env as setting, shadowed
 from .rails import closings, decide
 from .schedule import should_submit
 from .state import (cached_weights, closings as state_closings, last_applied,
@@ -125,15 +126,17 @@ def touch_heartbeat(path: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(prog="trajrl-validator")
+    ap = argparse.ArgumentParser(prog="stator-validator")
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
     cfg = from_env()
     if args.dry_run:
         cfg.dry_run = True
-    print(f"[trajrl-validator {release_version()}] netuid={cfg.netuid} api={cfg.api} "
+    print(f"[stator-validator {release_version()}] netuid={cfg.netuid} api={cfg.api} "
           f"master={cfg.master_hotkey} dry_run={cfg.dry_run}", flush=True)
+    if ignored := shadowed():
+        print(f"[stator-validator] ignored (STATOR_* is set): {', '.join(ignored)}", flush=True)
     from .chain import ChainClient
     from .heartbeat import post_heartbeat
     chain = ChainClient(cfg.network, cfg.netuid)
@@ -156,8 +159,8 @@ def main(argv: list[str] | None = None) -> None:
 
 
 def healthcheck() -> None:
-    path = os.environ.get("TRAJRL_HEARTBEAT_FILE", "/var/lib/trajrl/heartbeat")
-    max_age = int(os.environ.get("TRAJRL_HEALTH_MAX_AGE_S", "900"))
+    path = setting("HEARTBEAT_FILE", str(default_state_dir() / "heartbeat"))
+    max_age = int(setting("HEALTH_MAX_AGE_S", "900"))
     try:
         age = time.time() - os.path.getmtime(path)
     except OSError:
